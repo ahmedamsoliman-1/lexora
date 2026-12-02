@@ -17,6 +17,7 @@ import {
 import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
+import { usePreferences } from "@/components/preferences/preferences-provider";
 import { useAutosave, type SaveStatus } from "@/hooks/use-autosave";
 import { useWritingCheck, type WritingStatus } from "@/hooks/use-writing-check";
 import { normalizeTags } from "@/lib/tags";
@@ -79,6 +80,7 @@ interface PromptEditorProps {
 export function PromptEditor({ prompt }: PromptEditorProps) {
   const router = useRouter();
   const { toast } = useToast();
+  const { preferences } = usePreferences();
 
   const [title, setTitle] = useState(prompt.title);
   const [tags, setTags] = useState<string[]>(prompt.tags);
@@ -117,9 +119,10 @@ export function PromptEditor({ prompt }: PromptEditorProps) {
       attributes: {
         class: cn(
           "prose-lexora min-h-[300px] w-full resize-none bg-transparent px-0 py-4 sm:min-h-[400px]",
-          "text-foreground text-base leading-relaxed outline-none",
+          "text-foreground outline-none",
           "placeholder:text-muted-foreground/50",
         ),
+        spellcheck: String(preferences.spellcheck),
       },
       handleClick: (view, pos, event) => {
         const target = event.target as HTMLElement;
@@ -146,10 +149,15 @@ export function PromptEditor({ prompt }: PromptEditorProps) {
     ignoreIssue,
   } = useWritingCheck({
     text: content,
-    language: "en-US",
-    enabled: true,
+    language: preferences.writingLanguage,
+    enabled: preferences.autoCheckWriting,
     delay: 800,
   });
+
+  // Keep the native spellchecker in sync without recreating the editor.
+  useEffect(() => {
+    editor?.view.dom.setAttribute("spellcheck", String(preferences.spellcheck));
+  }, [editor, preferences.spellcheck]);
 
   // Keep a ref of issues for the click handler (which runs inside ProseMirror).
   const writingIssuesRef = useRef<WritingIssue[]>(writingIssues);
@@ -277,7 +285,7 @@ export function PromptEditor({ prompt }: PromptEditorProps) {
   return (
     <div className="flex h-full">
       {/* Main editor column */}
-      <div className="mx-auto flex w-full max-w-3xl flex-col">
+      <div className="editor-column flex flex-col">
         {/* Header: breadcrumb + actions */}
         <div className="border-border flex items-center justify-between border-b pb-4">
           <div className="text-muted-foreground flex items-center gap-2 text-xs">

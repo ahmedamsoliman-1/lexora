@@ -24,10 +24,22 @@ interface PromptListProps {
   prompts: Prompt[];
   /** Projects available for the create dialog. */
   projects: { id: string; name: string }[];
+  /** Open the create dialog on mount (from the ⌘K "New prompt" action). */
+  autoOpen?: boolean;
 }
 
-export function PromptList({ prompts, projects }: PromptListProps) {
-  const [createOpen, setCreateOpen] = useState(false);
+export function PromptList({
+  prompts,
+  projects,
+  autoOpen = false,
+}: PromptListProps) {
+  const [createOpen, setCreateOpen] = useState(autoOpen);
+  const router = useRouter();
+
+  function handleCreateOpenChange(open: boolean) {
+    setCreateOpen(open);
+    if (!open && autoOpen) router.replace("/prompts");
+  }
 
   if (prompts.length === 0) {
     return (
@@ -53,7 +65,7 @@ export function PromptList({ prompts, projects }: PromptListProps) {
         ) : null}
         <CreatePromptDialog
           open={createOpen}
-          onOpenChange={setCreateOpen}
+          onOpenChange={handleCreateOpenChange}
           projects={projects}
         />
       </>
@@ -67,7 +79,7 @@ export function PromptList({ prompts, projects }: PromptListProps) {
           <a
             key={prompt.id}
             href={`/prompts/${prompt.id}`}
-            className="group border-border bg-surface hover:border-foreground/20 hover:bg-surface-hover flex items-start gap-3 rounded-lg border p-4 transition-colors"
+            className="group border-border/70 bg-surface/70 hover:border-primary/30 hover:bg-surface-hover glow-hover flex items-start gap-3 rounded-xl border p-4 backdrop-blur"
           >
             <FileText className="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
             <div className="min-w-0 flex-1">
@@ -107,7 +119,7 @@ export function PromptList({ prompts, projects }: PromptListProps) {
       </div>
       <CreatePromptDialog
         open={createOpen}
-        onOpenChange={setCreateOpen}
+        onOpenChange={handleCreateOpenChange}
         projects={projects}
       />
       <div className="mt-4 flex justify-center">

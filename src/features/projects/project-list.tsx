@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -10,6 +11,8 @@ import type { Project } from "@/types/domain";
 
 interface ProjectListProps {
   projects: Project[];
+  /** Open the create dialog on mount (from the ⌘K "New project" action). */
+  autoOpen?: boolean;
 }
 
 /**
@@ -17,8 +20,14 @@ interface ProjectListProps {
  * list from the server component parent; mutations call `router.refresh()`
  * inside the dialog to re-fetch.
  */
-export function ProjectList({ projects }: ProjectListProps) {
-  const [dialogOpen, setDialogOpen] = useState(false);
+export function ProjectList({ projects, autoOpen = false }: ProjectListProps) {
+  const [dialogOpen, setDialogOpen] = useState(autoOpen);
+  const router = useRouter();
+
+  function handleDialogOpenChange(open: boolean) {
+    setDialogOpen(open);
+    if (!open && autoOpen) router.replace("/projects");
+  }
 
   if (projects.length === 0) {
     return (
@@ -34,7 +43,10 @@ export function ProjectList({ projects }: ProjectListProps) {
             </Button>
           }
         />
-        <ProjectDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+        <ProjectDialog
+          open={dialogOpen}
+          onOpenChange={handleDialogOpenChange}
+        />
       </>
     );
   }
@@ -52,7 +64,7 @@ export function ProjectList({ projects }: ProjectListProps) {
           New Project
         </Button>
       </div>
-      <ProjectDialog open={dialogOpen} onOpenChange={setDialogOpen} />
+      <ProjectDialog open={dialogOpen} onOpenChange={handleDialogOpenChange} />
     </>
   );
 }
@@ -61,7 +73,7 @@ function ProjectCard({ project }: { project: Project }) {
   return (
     <a
       href={`/projects/${project.id}`}
-      className="group border-border bg-surface hover:border-foreground/20 hover:bg-surface-hover rounded-lg border p-4 transition-colors"
+      className="group border-border/70 bg-surface/70 hover:border-primary/30 hover:bg-surface-hover glow-hover rounded-xl border p-4 backdrop-blur"
     >
       <div className="flex items-start justify-between">
         <h3 className="text-sm font-medium">{project.name}</h3>

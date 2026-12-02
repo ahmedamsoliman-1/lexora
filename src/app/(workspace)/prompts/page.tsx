@@ -3,7 +3,12 @@ import { getAuthUser } from "@/server/auth/session";
 import { listProjects } from "@/server/repositories/project-repository";
 import { listPrompts } from "@/server/repositories/prompt-repository";
 
-export default async function PromptsPage() {
+interface PageProps {
+  searchParams: Promise<{ new?: string }>;
+}
+
+export default async function PromptsPage({ searchParams }: PageProps) {
+  const { new: isNew } = await searchParams;
   const user = await getAuthUser();
 
   const [prompts, projects] = user
@@ -26,7 +31,11 @@ export default async function PromptsPage() {
         </div>
       </header>
 
-      <PromptList prompts={prompts} projects={projects} />
+      <PromptList
+        prompts={prompts}
+        projects={projects}
+        autoOpen={isNew === "1"}
+      />
     </div>
   );
 }

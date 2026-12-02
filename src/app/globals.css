@@ -111,6 +111,15 @@
 
   --radius: 0.75rem;
 
+  /* Ambient aurora (re-tinted by the accent palette) */
+  --aurora-1: 250 80% 92%;
+  --aurora-2: 190 80% 90%;
+
+  /* Editor typography — overridden at runtime by the preferences store */
+  --editor-font-size: 16px;
+  --editor-line-height: 1.7;
+  --editor-max-width: 48rem;
+
   /* Shadows */
   --shadow-color: 250 40% 20%;
   --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.06);
@@ -170,12 +179,101 @@
   --input: 245 20% 22%;
   --ring: 255 95% 75%;
 
+  /* Ambient aurora */
+  --aurora-1: 255 60% 20%;
+  --aurora-2: 200 60% 15%;
+
   /* Shadows */
   --shadow-color: 0 0% 0%;
   --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.3);
   --shadow-md: 0 4px 12px -2px hsl(var(--shadow-color) / 0.4);
   --shadow-lg: 0 12px 28px -6px hsl(var(--shadow-color) / 0.5);
   --shadow-glow: 0 0 32px -4px hsl(var(--primary) / 0.3);
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+ * ACCENT PALETTES
+ * The default is violet. Each accent re-tints primary, ring, soft accent
+ * surfaces, and the ambient aurora without touching component code.
+ * ────────────────────────────────────────────────────────────────────── */
+[data-accent="cyan"] {
+  --primary: 192 88% 31%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 190 75% 95%;
+  --accent-foreground: 192 85% 25%;
+  --ring: 192 88% 38%;
+  --aurora-1: 190 80% 92%;
+  --aurora-2: 165 70% 90%;
+}
+
+.dark[data-accent="cyan"] {
+  --primary: 188 90% 60%;
+  --primary-foreground: 195 60% 8%;
+  --accent: 192 35% 18%;
+  --accent-foreground: 188 85% 84%;
+  --ring: 188 90% 60%;
+  --aurora-1: 192 60% 18%;
+  --aurora-2: 165 50% 14%;
+}
+
+[data-accent="emerald"] {
+  --primary: 158 74% 30%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 155 60% 95%;
+  --accent-foreground: 158 70% 22%;
+  --ring: 158 74% 36%;
+  --aurora-1: 155 70% 91%;
+  --aurora-2: 175 60% 91%;
+}
+
+.dark[data-accent="emerald"] {
+  --primary: 154 65% 55%;
+  --primary-foreground: 160 60% 8%;
+  --accent: 158 30% 17%;
+  --accent-foreground: 154 70% 82%;
+  --ring: 154 65% 55%;
+  --aurora-1: 155 45% 16%;
+  --aurora-2: 178 40% 13%;
+}
+
+[data-accent="amber"] {
+  --primary: 32 90% 40%;
+  --primary-foreground: 30 40% 8%;
+  --accent: 38 90% 95%;
+  --accent-foreground: 32 80% 25%;
+  --ring: 32 90% 46%;
+  --aurora-1: 42 90% 91%;
+  --aurora-2: 22 85% 92%;
+}
+
+.dark[data-accent="amber"] {
+  --primary: 40 92% 62%;
+  --primary-foreground: 32 50% 8%;
+  --accent: 36 30% 17%;
+  --accent-foreground: 42 90% 82%;
+  --ring: 40 92% 62%;
+  --aurora-1: 38 50% 17%;
+  --aurora-2: 20 40% 14%;
+}
+
+[data-accent="rose"] {
+  --primary: 344 78% 44%;
+  --primary-foreground: 0 0% 100%;
+  --accent: 344 80% 96%;
+  --accent-foreground: 344 70% 28%;
+  --ring: 344 78% 50%;
+  --aurora-1: 344 80% 93%;
+  --aurora-2: 320 70% 93%;
+}
+
+.dark[data-accent="rose"] {
+  --primary: 344 90% 70%;
+  --primary-foreground: 344 50% 8%;
+  --accent: 344 30% 18%;
+  --accent-foreground: 344 85% 86%;
+  --ring: 344 90% 70%;
+  --aurora-1: 344 45% 18%;
+  --aurora-2: 318 40% 15%;
 }
 
 @layer base {
@@ -187,12 +285,12 @@
     background:
       radial-gradient(
         ellipse 80% 60% at 10% -10%,
-        hsl(250 80% 92% / 0.5),
+        hsl(var(--aurora-1) / 0.55),
         transparent
       ),
       radial-gradient(
         ellipse 60% 50% at 90% 100%,
-        hsl(190 80% 90% / 0.35),
+        hsl(var(--aurora-2) / 0.4),
         transparent
       ),
       hsl(var(--background));
@@ -209,12 +307,12 @@
     background:
       radial-gradient(
         ellipse 80% 60% at 10% -10%,
-        hsl(255 60% 20% / 0.4),
+        hsl(var(--aurora-1) / 0.45),
         transparent
       ),
       radial-gradient(
         ellipse 60% 50% at 90% 100%,
-        hsl(200 60% 15% / 0.25),
+        hsl(var(--aurora-2) / 0.3),
         transparent
       ),
       hsl(var(--background));
@@ -259,6 +357,84 @@
       scroll-behavior: auto !important;
     }
   }
+
+  /* Explicit user preference wins even when the OS has no reduced-motion. */
+  [data-motion="reduced"] *,
+  [data-motion="reduced"] *::before,
+  [data-motion="reduced"] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────
+ * EDITOR TYPOGRAPHY & MOTION
+ * The editor column is driven entirely by CSS variables written by the
+ * preferences store, so live changes never remount TipTap.
+ * ────────────────────────────────────────────────────────────────────── */
+@layer components {
+  .editor-column {
+    width: 100%;
+    max-width: var(--editor-max-width);
+    margin-inline: auto;
+    transition: max-width 240ms ease;
+  }
+
+  .prose-lexora {
+    font-size: var(--editor-font-size);
+    line-height: var(--editor-line-height);
+    transition:
+      font-size 200ms ease,
+      line-height 200ms ease;
+  }
+
+  .text-gradient-brand {
+    background-image: linear-gradient(
+      100deg,
+      hsl(var(--primary)),
+      hsl(190 90% 55%)
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .glass-panel {
+    border: 1px solid hsl(var(--border) / 0.7);
+    background: hsl(var(--surface) / 0.7);
+    box-shadow: var(--shadow-md);
+    backdrop-filter: blur(20px);
+  }
+
+  .glow-hover {
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      transform 200ms ease;
+  }
+
+  .glow-hover:hover {
+    border-color: hsl(var(--primary) / 0.35);
+    box-shadow: var(--shadow-glow);
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes lexora-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.page-enter {
+  animation: lexora-rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* ──────────────────────────────────────────────────────────────────────

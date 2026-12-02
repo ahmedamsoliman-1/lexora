@@ -2,7 +2,12 @@ import { ProjectList } from "@/features/projects/project-list";
 import { getAuthUser } from "@/server/auth/session";
 import { listProjects } from "@/server/repositories/project-repository";
 
-export default async function ProjectsPage() {
+interface PageProps {
+  searchParams: Promise<{ new?: string }>;
+}
+
+export default async function ProjectsPage({ searchParams }: PageProps) {
+  const { new: isNew } = await searchParams;
   const user = await getAuthUser();
   const projects = user
     ? await listProjects(user.uid, { includeArchived: true }).catch(() => [])
@@ -21,7 +26,7 @@ export default async function ProjectsPage() {
         </div>
       </header>
 
-      <ProjectList projects={projects} />
+      <ProjectList projects={projects} autoOpen={isNew === "1"} />
     </div>
   );
 }

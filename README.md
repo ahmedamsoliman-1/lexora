@@ -26,13 +26,25 @@ identity.
 - Inline spelling/grammar corrections with suggestion popup and issue panel
 - Provider-independent writing assistance (LanguageTool-compatible)
 - Purple/cyan brand identity with light/dark/system theme toggle
+- Full preferences: theme, five accent palettes, editor font size, editor
+  width, line height, reduced motion, spellcheck, writing language, and
+  automatic checking
+- Preferences saved locally for instant startup and mirrored to the user
+  profile for cross-device continuity
+- ⌘K command palette for pages, projects, recent prompts, and quick actions
+- Real favorites for both prompts and blocks
+- JSON workspace export (projects, prompts, and blocks)
+- Refined glass surfaces, accent-aware ambient gradients, and reduced-motion
+  support
 
 ### Planned (not yet implemented)
 
-- Global search with `⌘ K` (Phase 8)
+- Full-text global search across prompt and block content (the ⌘K palette
+  currently switches between pages, projects, and prompt titles)
 - Version history with snapshots and restore (Phase 9)
 - Composer workspace (Phase 10)
 - Personal dictionary UI
+- Markdown export alongside JSON
 - Prompt quality analysis
 
 ## Architecture
@@ -176,8 +188,8 @@ Lexora targets [Vercel](https://vercel.com).
 ```
 src/
 ├── app/            # Next.js App Router (pages, layouts, route handlers)
-├── components/     # Reusable React components (ui, layout, common, brand)
-├── features/       # Feature modules (auth, projects, prompts, blocks, writing)
+├── components/     # Reusable React components (ui, layout, common, brand, preferences, command)
+├── features/       # Feature modules (auth, projects, prompts, blocks, writing, settings, dashboard)
 ├── hooks/          # React hooks (autosave, writing check)
 ├── lib/            # Cross-cutting utilities (env, cn, tags, template-parser)
 ├── schemas/        # Zod schemas for API/runtime validation
@@ -186,7 +198,7 @@ src/
 ```
 
 See [`docs/architecture.md`](./docs/architecture.md),
-[`docs/decisions/`](./docs/decisions/) (10 ADRs), and
+[`docs/decisions/`](./docs/decisions/) (11 ADRs), and
 [`docs/master-plan.md`](./docs/master-plan.md) for more.
 
 ## License

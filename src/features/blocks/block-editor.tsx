@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { ArrowLeft, Copy, Check, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { cn } from "@/lib/utils";
+import { usePreferences } from "@/components/preferences/preferences-provider";
 import { useAutosave, type SaveStatus } from "@/hooks/use-autosave";
 import { normalizeTags } from "@/lib/tags";
 import { Button } from "@/components/ui/button";
@@ -24,6 +25,7 @@ export function BlockEditor({ block }: BlockEditorProps) {
   const [tagInput, setTagInput] = useState("");
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
+  const { preferences } = usePreferences();
 
   const editor = useEditor({
     extensions: [
@@ -45,15 +47,21 @@ export function BlockEditor({ block }: BlockEditorProps) {
     editorProps: {
       attributes: {
         class: cn(
-          "min-h-[300px] w-full resize-none bg-transparent px-0 py-4",
-          "text-foreground text-base leading-relaxed outline-none",
+          "prose-lexora min-h-[300px] w-full resize-none bg-transparent px-0 py-4",
+          "text-foreground outline-none",
           "placeholder:text-muted-foreground/50",
         ),
+        spellcheck: String(preferences.spellcheck),
       },
     },
   });
 
   const content = editor?.getText() ?? "";
+
+  // Keep the native spellchecker in sync without recreating the editor.
+  useEffect(() => {
+    editor?.view.dom.setAttribute("spellcheck", String(preferences.spellcheck));
+  }, [editor, preferences.spellcheck]);
 
   const saveData = useCallback(
     async (data: unknown) => {
@@ -103,7 +111,7 @@ export function BlockEditor({ block }: BlockEditorProps) {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="editor-column">
       {/* Header */}
       <div className="border-border flex items-center justify-between border-b pb-4">
         <button

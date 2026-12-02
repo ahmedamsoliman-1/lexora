@@ -8,6 +8,7 @@ import {
   Layers,
   LogOut,
   Plus,
+  Search,
   Settings,
   Star,
 } from "lucide-react";
@@ -38,13 +39,20 @@ interface SidebarContentProps {
   projects: Project[];
   /** Called when a navigation link is clicked (used to close the mobile drawer). */
   onNavigate?: () => void;
+  /** Open the ⌘K quick switcher. */
+  onOpenPalette?: () => void;
 }
 
 /**
  * The inner content of the sidebar — navigation, projects list, settings, user.
  * Shared between the desktop fixed sidebar and the mobile sheet drawer.
  */
-function SidebarContent({ user, projects, onNavigate }: SidebarContentProps) {
+function SidebarContent({
+  user,
+  projects,
+  onNavigate,
+  onOpenPalette,
+}: SidebarContentProps) {
   const pathname = usePathname();
   const { signOut } = useAuth();
   const { toast } = useToast();
@@ -86,6 +94,23 @@ function SidebarContent({ user, projects, onNavigate }: SidebarContentProps) {
         </Link>
       </div>
 
+      <div className="px-3 pb-2">
+        <button
+          type="button"
+          onClick={() => {
+            onNavigate?.();
+            onOpenPalette?.();
+          }}
+          className="border-border/70 bg-muted/40 text-muted-foreground hover:border-primary/30 hover:bg-accent hover:text-accent-foreground flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-sm transition-all duration-200"
+        >
+          <Search className="h-4 w-4" />
+          <span className="flex-1 text-left">Search workspace</span>
+          <kbd className="border-border/70 bg-background/70 rounded border px-1.5 py-0.5 font-mono text-[10px]">
+            ⌘K
+          </kbd>
+        </button>
+      </div>
+
       <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
         {navItems.map((item) => {
           const active = item.exact
@@ -97,6 +122,7 @@ function SidebarContent({ user, projects, onNavigate }: SidebarContentProps) {
               key={item.href}
               href={item.href}
               onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 lg:py-2",
                 active
@@ -127,6 +153,7 @@ function SidebarContent({ user, projects, onNavigate }: SidebarContentProps) {
                 key={project.id}
                 href={href}
                 onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-all duration-200 lg:py-1.5",
                   active
@@ -172,6 +199,7 @@ function SidebarContent({ user, projects, onNavigate }: SidebarContentProps) {
         <Link
           href="/settings"
           onClick={onNavigate}
+          aria-current={pathname.startsWith("/settings") ? "page" : undefined}
           className={cn(
             "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200 lg:py-2",
             pathname.startsWith("/settings")
@@ -222,15 +250,20 @@ function SidebarContent({ user, projects, onNavigate }: SidebarContentProps) {
 interface SidebarProps {
   user: AuthUser;
   projects: Project[];
+  onOpenPalette?: () => void;
 }
 
 /**
  * Desktop sidebar — fixed, always visible on lg+ screens.
  */
-export function Sidebar({ user, projects }: SidebarProps) {
+export function Sidebar({ user, projects, onOpenPalette }: SidebarProps) {
   return (
     <aside className="border-border/80 bg-surface/80 hidden w-64 shrink-0 flex-col border-r backdrop-blur-xl lg:flex">
-      <SidebarContent user={user} projects={projects} />
+      <SidebarContent
+        user={user}
+        projects={projects}
+        onOpenPalette={onOpenPalette}
+      />
     </aside>
   );
 }
@@ -240,6 +273,7 @@ interface MobileSidebarProps {
   projects: Project[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onOpenPalette?: () => void;
 }
 
 /**
@@ -251,6 +285,7 @@ export function MobileSidebar({
   projects,
   open,
   onOpenChange,
+  onOpenPalette,
 }: MobileSidebarProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -259,6 +294,7 @@ export function MobileSidebar({
           user={user}
           projects={projects}
           onNavigate={() => onOpenChange(false)}
+          onOpenPalette={onOpenPalette}
         />
       </SheetContent>
     </Sheet>

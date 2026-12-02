@@ -378,7 +378,53 @@ WorkspaceShell (client component, manages drawer state)
 
 See [ADR 010](./decisions/010-mobile-first-responsive-design.md).
 
-## 16. Status
+## 16. Preferences & Personalization
+
+Preferences are defined once in `src/lib/preferences.ts` and shared by the
+client store, the Zod schema, and the server profile.
+
+```
+localStorage  ──►  useSyncExternalStore  ──►  <html> classes / data attributes / CSS vars
+      │                                                   │
+      └──────────────►  PATCH /api/preferences  ◄─────────┘
+                              │
+                        UserProfile in Redis
+```
+
+- **Local first.** Every change is written to `lexora-preferences` immediately
+  so the UI is instant and works offline. The provider seeds from
+  `GET /api/preferences` only when local storage is empty.
+- **No flash.** `getPreferencesInitScript()` runs in `<head>` and applies the
+  saved theme, accent, motion, and editor variables before first paint.
+- **No remounts.** Editor typography is driven by CSS variables
+  (`--editor-font-size`, `--editor-line-height`, `--editor-max-width`), so
+  changing preferences never recreates TipTap.
+- **Server validation.** `PATCH /api/preferences` accepts a partial payload,
+  validates it with Zod, and merges it into the authenticated user's profile.
+
+Accent palettes are plain CSS overrides (`[data-accent="cyan"]`, etc.) of the
+existing semantic tokens, including dark-mode variants. Components never
+hard-code an accent color.
+
+See [ADR 011](./decisions/011-user-preferences.md).
+
+## 17. Command Palette
+
+`src/components/command/command-palette.tsx` is mounted inside
+`WorkspaceShell` and opens with ⌘K / Ctrl+K, a custom
+`lexora-command-open` event, or the sidebar/mobile/dashboard triggers. It
+searches navigation entries, projects, recent prompt titles (passed from the
+workspace layout), and actions (new prompt, new project, cycle theme). It is a
+fast switcher, not a full-text index; content search remains planned.
+
+## 18. Data Export
+
+`GET /api/export` requires an authenticated session and returns a JSON snapshot
+of the user's projects (including archived), prompts (including archived), and
+blocks with a `Content-Disposition` attachment header. The Settings → Data
+section downloads it. Export never includes credentials or internal keys.
+
+## 19. Status
 
 This document tracks the implemented architecture. As phases land it is
 updated alongside the code.
@@ -432,8 +478,16 @@ updated alongside the code.
   mobile sidebar drawer, `MobileTopBar`, bottom-sheet writing issue panel,
   responsive padding and touch targets
   ([ADR 010](./decisions/010-mobile-first-responsive-design.md)).
-- Theme system: `ThemeProvider` with system/light/dark switching, FOUC
-  prevention via inline script, `ThemeToggle` segmented control, refined
-  token palette with shadow system, custom scrollbar and selection styling.
+- Theme system: preference-backed theme provider with system/light/dark
+  switching, FOUC prevention via inline script, `ThemeToggle` segmented
+  control, refined token palette with shadow system, custom scrollbar and
+  selection styling.
+- Preferences & personalization: shared preference model, localStorage +
+  profile sync, accent palettes, editor typography, writing language and
+  automatic checking, reduced motion, and a full Settings experience
+  ([ADR 011](./decisions/011-user-preferences.md)).
+- ⌘K command palette, real favorites for prompts and blocks, dashboard
+  refresh with live counts and quick actions, workspace JSON export, and
+  workspace error/loading states.
 
-**Current state:** 115 tests passing, 23 routes, 10 ADRs.
+**Current state:** 130 tests passing, 25 routes, 11 ADRs.

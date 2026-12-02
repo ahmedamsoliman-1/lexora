@@ -1,4 +1,5 @@
 import type { UserProfile, UserPreferences } from "@/types/domain";
+import { DEFAULT_PREFERENCES as DEFAULT_USER_PREFERENCES } from "@/lib/preferences";
 import { createId } from "@/server/ids";
 import { keys, indexes } from "@/server/redis/keys";
 import { now } from "@/server/redis/serialize";
@@ -16,12 +17,7 @@ import type { AuthUser } from "@/types";
  * @see docs/master-plan.md §11 User
  */
 export const DEFAULT_PREFERENCES: UserPreferences = {
-  theme: "system",
-  writingLanguage: "en-US",
-  autoCheckWriting: true,
-  editorFontSize: 15,
-  editorWidth: "comfortable",
-  reducedMotion: false,
+  ...DEFAULT_USER_PREFERENCES,
 };
 
 /**

@@ -75,7 +75,7 @@ export function ProjectDetailClient({
             <a
               key={prompt.id}
               href={`/prompts/${prompt.id}`}
-              className="group border-border bg-surface hover:bg-surface-hover flex items-start gap-3 rounded-lg border p-4 transition-colors"
+              className="group border-border/70 bg-surface/70 hover:border-primary/30 hover:bg-surface-hover glow-hover flex items-start gap-3 rounded-xl border p-4 backdrop-blur"
             >
               <FileText className="text-muted-foreground mt-0.5 h-4 w-4 shrink-0" />
               <div className="min-w-0 flex-1">

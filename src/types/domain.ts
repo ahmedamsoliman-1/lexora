@@ -6,6 +6,8 @@
  * prefix (see `src/server/ids.ts`).
  */
 
+import type { Preferences } from "@/lib/preferences";
+
 export interface UserProfile {
   id: string;
   uid: string;
@@ -17,14 +19,8 @@ export interface UserProfile {
   updatedAt: string;
 }
 
-export interface UserPreferences {
-  theme: "system" | "light" | "dark";
-  writingLanguage: string;
-  autoCheckWriting: boolean;
-  editorFontSize: number;
-  editorWidth: "comfortable" | "wide";
-  reducedMotion: boolean;
-}
+/** User preferences are defined once in `src/lib/preferences.ts`. */
+export type UserPreferences = Preferences;
 
 export interface Project {
   id: string;

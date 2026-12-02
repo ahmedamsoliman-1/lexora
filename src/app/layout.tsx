@@ -2,9 +2,10 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 
 import { AuthProvider } from "@/features/auth/auth-provider";
-import { ThemeProvider } from "@/components/theme/theme-provider";
+import { PreferencesProvider } from "@/components/preferences/preferences-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { env } from "@/lib/env";
+import { getPreferencesInitScript } from "@/lib/preferences";
 
 import "./globals.css";
 
@@ -21,24 +22,11 @@ const jetBrainsMono = JetBrains_Mono({
 });
 
 /**
- * Inline script that runs before React hydrates to set the initial theme
- * class on <html>, preventing a flash of unstyled content (FOUC).
- * Reads from localStorage, falling back to the system preference.
+ * Inline script that runs before React hydrates and applies theme, accent,
+ * motion, and editor typography variables. This prevents a flash of the wrong
+ * preferences on first paint. See `src/lib/preferences.ts`.
  */
-const themeInitScript = `
-(function() {
-  try {
-    var stored = localStorage.getItem('lexora-theme');
-    var theme = stored || 'system';
-    var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var isDark = theme === 'dark' || (theme === 'system' && systemDark);
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-      document.documentElement.style.colorScheme = 'dark';
-    }
-  } catch(e) {}
-})();
-`;
+const preferencesInitScript = getPreferencesInitScript();
 
 export const metadata: Metadata = {
   title: {
@@ -88,13 +76,13 @@ export default function RootLayout({
       className={`${inter.variable} ${jetBrainsMono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: preferencesInitScript }} />
       </head>
       <body className="bg-background text-foreground min-h-screen font-sans antialiased">
         <ToastProvider>
-          <ThemeProvider>
-            <AuthProvider>{children}</AuthProvider>
-          </ThemeProvider>
+          <AuthProvider>
+            <PreferencesProvider>{children}</PreferencesProvider>
+          </AuthProvider>
         </ToastProvider>
       </body>
     </html>

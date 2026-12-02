@@ -2,7 +2,12 @@ import { BlockList } from "@/features/blocks/block-list";
 import { getAuthUser } from "@/server/auth/session";
 import { listBlocks } from "@/server/repositories/block-repository";
 
-export default async function BlocksPage() {
+interface PageProps {
+  searchParams: Promise<{ new?: string }>;
+}
+
+export default async function BlocksPage({ searchParams }: PageProps) {
+  const { new: isNew } = await searchParams;
   const user = await getAuthUser();
   const blocks = user ? await listBlocks(user.uid).catch(() => []) : [];
 
@@ -19,7 +24,7 @@ export default async function BlocksPage() {
         </div>
       </header>
 
-      <BlockList blocks={blocks} />
+      <BlockList blocks={blocks} autoOpen={isNew === "1"} />
     </div>
   );
 }

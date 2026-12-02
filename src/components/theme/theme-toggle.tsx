@@ -3,7 +3,8 @@
 import { Monitor, Moon, Sun } from "lucide-react";
 
 import { cn } from "@/lib/utils";
-import { useTheme, type Theme } from "@/components/theme/theme-provider";
+import { useTheme } from "@/components/preferences/preferences-provider";
+import type { Theme } from "@/lib/preferences";
 
 const themes: { value: Theme; label: string; icon: typeof Sun }[] = [
   { value: "light", label: "Light", icon: Sun },
@@ -13,13 +14,17 @@ const themes: { value: Theme; label: string; icon: typeof Sun }[] = [
 
 /**
  * Segmented theme toggle — Light / Dark / System.
- * Compact icon-only variant for the sidebar footer.
+ * Compact icon-only variant for the sidebar footer and mobile top bar.
  */
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <div className="bg-muted/60 flex items-center gap-0.5 rounded-lg p-0.5">
+    <div
+      className="bg-muted/60 border-border/50 flex items-center gap-0.5 rounded-lg border p-0.5"
+      role="group"
+      aria-label="Theme"
+    >
       {themes.map(({ value, label, icon: Icon }) => {
         const active = theme === value;
         return (
@@ -28,6 +33,7 @@ export function ThemeToggle() {
             type="button"
             onClick={() => setTheme(value)}
             aria-label={label}
+            aria-pressed={active}
             title={label}
             className={cn(
               "flex h-7 w-7 items-center justify-center rounded-md transition-all duration-200",
