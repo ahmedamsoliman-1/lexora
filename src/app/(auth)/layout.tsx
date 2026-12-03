@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 
+import { AndroidDownloadCard } from "@/components/android/android-download-card";
 import { LexoraMark } from "@/components/brand/lexora-mark";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { getAuthUser } from "@/server/auth/session";
@@ -32,6 +33,7 @@ export default async function AuthLayout({
           </p>
         </div>
         {children}
+        <AndroidDownloadCard />
       </div>
     </div>
   );

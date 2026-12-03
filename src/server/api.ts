@@ -14,11 +14,8 @@ export function errorResponse(error: unknown): NextResponse {
     return NextResponse.json(error.toJSON(), { status: error.statusCode });
   }
 
-  // Firebase Admin error shapes have a `code` string like `auth/email-already-in-use`.
-  const fbCode = isFirebaseError(error)
-    ? String(error.errorInfo?.code ?? "")
-    : "";
-
+  // Firebase Admin errors expose either `error.code` or `errorInfo.code`.
+  const fbCode = firebaseErrorCode(error);
   const mapped = mapFirebaseError(fbCode, error);
   if (mapped) {
     return NextResponse.json(mapped.toJSON(), { status: mapped.statusCode });
@@ -37,15 +34,15 @@ export function json(body: unknown, init?: ResponseInit): NextResponse {
   return NextResponse.json(body, init);
 }
 
-function isFirebaseError(error: unknown): error is {
-  errorInfo?: { code?: string };
-} {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "errorInfo" in error &&
-    typeof (error as { errorInfo: unknown }).errorInfo === "object"
-  );
+function firebaseErrorCode(error: unknown): string {
+  if (typeof error !== "object" || error === null) return "";
+  const info = (error as { errorInfo?: unknown }).errorInfo;
+  if (typeof info === "object" && info !== null) {
+    const code = (info as { code?: unknown }).code;
+    if (typeof code === "string") return code;
+  }
+  const direct = (error as { code?: unknown }).code;
+  return typeof direct === "string" ? direct : "";
 }
 
 function mapFirebaseError(code: string, cause: unknown): AppError | null {
@@ -76,6 +73,9 @@ function mapFirebaseError(code: string, cause: unknown): AppError | null {
     case "auth/id-token-revoked":
     case "auth/session-cookie-expired":
     case "auth/session-cookie-revoked":
+    case "auth/invalid-id-token":
+    case "auth/invalid-session-cookie":
+    case "auth/argument-error":
       return new AppError("UNAUTHORIZED", "Your session has expired.", {
         cause,
       });

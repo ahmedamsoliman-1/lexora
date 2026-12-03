@@ -15,6 +15,7 @@ import {
   PenLine,
   RotateCcw,
   ShieldCheck,
+  Smartphone,
   Sparkles,
   Sun,
   Type,
@@ -58,6 +59,13 @@ interface SettingsViewProps {
   authConfigured: boolean;
   appName: string;
   version: string;
+  androidRelease: {
+    version: string;
+    versionCode: number;
+    sizeLabel: string;
+    sha256: string;
+    ready: boolean;
+  } | null;
 }
 
 const sections = [
@@ -87,6 +95,7 @@ export function SettingsView({
   authConfigured,
   appName,
   version,
+  androidRelease,
 }: SettingsViewProps) {
   const { preferences, setPreference, resetPreferences, syncStatus } =
     usePreferences();
@@ -646,6 +655,43 @@ export function SettingsView({
                   <Shortcut keys={["↵"]} label="Open the highlighted result" />
                   <Shortcut keys={["↑", "↓"]} label="Move through results" />
                 </dl>
+              </div>
+
+              <div className="border-border/70 border-t pt-4">
+                <h3 className="flex items-center gap-2 text-sm font-medium">
+                  <Smartphone className="h-4 w-4" />
+                  Android app
+                </h3>
+                {androidRelease ? (
+                  <>
+                    <p className="text-muted-foreground mt-2 text-xs">
+                      Version {androidRelease.version} (build{" "}
+                      {androidRelease.versionCode}) · {androidRelease.sizeLabel}
+                    </p>
+                    {androidRelease.ready ? (
+                      <Button asChild size="sm" className="mt-3">
+                        <a href="/api/android/latest.apk">
+                          <Download className="h-4 w-4" />
+                          Download APK
+                        </a>
+                      </Button>
+                    ) : (
+                      <p className="text-muted-foreground mt-2 text-xs">
+                        Release verification pending. The download route returns
+                        503 until the signed artifact is published.
+                      </p>
+                    )}
+                    {androidRelease.ready ? (
+                      <p className="text-muted-foreground mt-2 font-mono text-[10px] break-all">
+                        SHA-256 {androidRelease.sha256.toLowerCase()}
+                      </p>
+                    ) : null}
+                  </>
+                ) : (
+                  <p className="text-muted-foreground mt-2 text-xs">
+                    Android release metadata is not configured.
+                  </p>
+                )}
               </div>
 
               <p className="text-muted-foreground border-border/70 border-t pt-4 text-xs">

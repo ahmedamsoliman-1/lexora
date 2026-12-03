@@ -13,9 +13,14 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,js,jsx,json,css,md}\" \"*.{ts,js,mjs,json}\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "android:dry-run": "node scripts/android/publish-apk.mjs --dry-run",
+    "android:publish": "node scripts/android/publish-apk.mjs --publish",
+    "android:verify": "node scripts/android/verify-download.mjs",
+    "smoke:bff": "node --env-file=.env scripts/smoke/android-bff-smoke.mjs"
   },
   "dependencies": {
+    "@google-cloud/storage": "^7.22.0",
     "@radix-ui/react-dialog": "1.1.23",
     "@radix-ui/react-dropdown-menu": "2.1.24",
     "@radix-ui/react-label": "2.1.15",

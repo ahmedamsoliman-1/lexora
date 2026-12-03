@@ -44,3 +44,15 @@ next-env.d.ts
 !.vscode/extensions.json
 !.vscode/launch.json
 .idea
+
+# Android
+/android/local.properties
+/android/.gradle/
+/android/.kotlin/
+/android/build/
+/android/app/build/
+/android/keystore.properties
+/android/keystore/
+/android/*.jks
+/android/*.keystore
+/android/release/

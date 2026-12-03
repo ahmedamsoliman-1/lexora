@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "auth": "cookie:lexora-session",
+  "endpoints": [
+    { "method": "GET", "path": "/api/auth/session", "auth": false },
+    { "method": "POST", "path": "/api/auth/session", "auth": false },
+    { "method": "DELETE", "path": "/api/auth/session", "auth": false },
+    { "method": "GET", "path": "/api/projects", "auth": true },
+    { "method": "POST", "path": "/api/projects", "auth": true },
+    { "method": "GET", "path": "/api/projects/:id", "auth": true },
+    { "method": "PATCH", "path": "/api/projects/:id", "auth": true },
+    { "method": "DELETE", "path": "/api/projects/:id", "auth": true },
+    { "method": "GET", "path": "/api/prompts", "auth": true },
+    { "method": "POST", "path": "/api/prompts", "auth": true },
+    { "method": "GET", "path": "/api/prompts/:id", "auth": true },
+    { "method": "PATCH", "path": "/api/prompts/:id", "auth": true },
+    { "method": "DELETE", "path": "/api/prompts/:id", "auth": true },
+    { "method": "POST", "path": "/api/prompts/:id/resolve", "auth": true },
+    { "method": "GET", "path": "/api/blocks", "auth": true },
+    { "method": "POST", "path": "/api/blocks", "auth": true },
+    { "method": "GET", "path": "/api/blocks/:id", "auth": true },
+    { "method": "PATCH", "path": "/api/blocks/:id", "auth": true },
+    { "method": "DELETE", "path": "/api/blocks/:id", "auth": true },
+    { "method": "GET", "path": "/api/preferences", "auth": true },
+    { "method": "PATCH", "path": "/api/preferences", "auth": true },
+    { "method": "POST", "path": "/api/writing/check", "auth": true },
+    { "method": "GET", "path": "/api/export", "auth": true },
+    { "method": "GET", "path": "/api/android/latest.apk", "auth": false },
+    { "method": "HEAD", "path": "/api/android/latest.apk", "auth": false }
+  ],
+  "fixtures": {
+    "session": {
+      "authenticated": true,
+      "user": {
+        "uid": "firebase-uid-fixture",
+        "email": "qa@example.com",
+        "displayName": "QA Tester",
+        "photoURL": null
+      }
+    },
+    "project": {
+      "id": "prj_01J0000000000000000000000",
+      "userId": "firebase-uid-fixture",
+      "name": "QA Project",
+      "description": "Overnight contract fixture",
+      "pinned": false,
+      "archived": false,
+      "createdAt": "2026-12-03T00:00:00.000Z",
+      "updatedAt": "2026-12-03T00:00:00.000Z"
+    },
+    "prompt": {
+      "id": "prm_01J0000000000000000000000",
+      "userId": "firebase-uid-fixture",
+      "projectId": "prj_01J0000000000000000000000",
+      "title": "QA Prompt",
+      "content": "Write about {{topic}}.",
+      "type": "prompt",
+      "tags": ["qa"],
+      "favorite": true,
+      "pinned": false,
+      "archived": false,
+      "createdAt": "2026-12-03T00:00:00.000Z",
+      "updatedAt": "2026-12-03T00:00:00.000Z"
+    },
+    "block": {
+      "id": "blk_01J0000000000000000000000",
+      "userId": "firebase-uid-fixture",
+      "name": "Coding rules",
+      "content": "Read the documentation before implementation.",
+      "tags": ["rules"],
+      "favorite": false,
+      "createdAt": "2026-12-03T00:00:00.000Z",
+      "updatedAt": "2026-12-03T00:00:00.000Z"
+    },
+    "preferences": {
+      "theme": "system",
+      "accent": "violet",
+      "editorFontSize": 16,
+      "editorWidth": "comfortable",
+      "lineHeight": "normal",
+      "reducedMotion": false,
+      "autoCheckWriting": true,
+      "writingLanguage": "en-US",
+      "spellcheck": true
+    },
+    "resolvedPrompt": {
+      "content": "Write about embeddings.",
+      "detectedVariables": [{ "name": "topic", "defaultValue": null }],
+      "missingBlockIds": [],
+      "missingVariables": []
+    },
+    "writingCheck": {
+      "language": "en-US",
+      "issues": [
+        {
+          "id": "issue-1",
+          "message": "Possible agreement error.",
+          "offset": 5,
+          "length": 3,
+          "category": "grammar",
+          "replacements": ["are"],
+          "ruleId": "GRAMMAR_RULE"
+        }
+      ]
+    }
+  }
+}
