@@ -54,14 +54,25 @@ if (mode === "dry-run") {
   process.exit(0);
 }
 
-const bucketName = process.env.FIREBASE_STORAGE_BUCKET?.trim();
-const projectId = process.env.FIREBASE_PROJECT_ID?.trim();
-const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
-const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, "\n");
+// Release storage credentials. Each ANDROID_RELEASE_* variable falls back to
+// its FIREBASE_* counterpart so a shared release bucket in another
+// Firebase/GCS project can be used without touching auth credentials.
+const bucketName =
+  process.env.ANDROID_RELEASE_STORAGE_BUCKET?.trim() ||
+  process.env.FIREBASE_STORAGE_BUCKET?.trim();
+const projectId =
+  process.env.ANDROID_RELEASE_PROJECT_ID?.trim() ||
+  process.env.FIREBASE_PROJECT_ID?.trim();
+const clientEmail =
+  process.env.ANDROID_RELEASE_CLIENT_EMAIL?.trim() ||
+  process.env.FIREBASE_CLIENT_EMAIL?.trim();
+const privateKey = (
+  process.env.ANDROID_RELEASE_PRIVATE_KEY || process.env.FIREBASE_PRIVATE_KEY
+)?.replace(/\\n/g, "\n");
 
 if (!bucketName || !projectId || !clientEmail || !privateKey) {
   console.error(
-    "Publishing needs FIREBASE_STORAGE_BUCKET, FIREBASE_PROJECT_ID, FIREBASE_CLIENT_EMAIL and FIREBASE_PRIVATE_KEY.",
+    "Publishing needs ANDROID_RELEASE_STORAGE_BUCKET (or FIREBASE_STORAGE_BUCKET), plus matching project, client email and private key.",
   );
   process.exit(1);
 }

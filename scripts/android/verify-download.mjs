@@ -69,7 +69,9 @@ if (sha !== metadata.sha256.toLowerCase()) {
   fail(`GET SHA-256 ${sha} != metadata ${metadata.sha256}`);
 }
 
-const bucket = process.env.FIREBASE_STORAGE_BUCKET?.trim();
+const bucket =
+  process.env.ANDROID_RELEASE_STORAGE_BUCKET?.trim() ||
+  process.env.FIREBASE_STORAGE_BUCKET?.trim();
 if (bucket) {
   const direct = await fetch(
     `https://storage.googleapis.com/${bucket}/${metadata.objectKey}`,

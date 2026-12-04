@@ -33,6 +33,14 @@ export const env = createEnv({
     FIREBASE_PRIVATE_KEY: z.string().optional(),
     FIREBASE_STORAGE_BUCKET: z.string().optional(),
 
+    // Android release storage (optional — serves the APK from a different
+    // Firebase/GCS project than auth, e.g. a shared release bucket).
+    // Each variable falls back to its FIREBASE_* counterpart when unset.
+    ANDROID_RELEASE_PROJECT_ID: z.string().optional(),
+    ANDROID_RELEASE_CLIENT_EMAIL: z.string().optional(),
+    ANDROID_RELEASE_PRIVATE_KEY: z.string().optional(),
+    ANDROID_RELEASE_STORAGE_BUCKET: z.string().optional(),
+
     // Upstash Redis
     UPSTASH_REDIS_REST_URL: optionalUrl,
     UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
@@ -58,6 +66,11 @@ export const env = createEnv({
     FIREBASE_CLIENT_EMAIL: process.env.FIREBASE_CLIENT_EMAIL,
     FIREBASE_PRIVATE_KEY: process.env.FIREBASE_PRIVATE_KEY,
     FIREBASE_STORAGE_BUCKET: process.env.FIREBASE_STORAGE_BUCKET,
+
+    ANDROID_RELEASE_PROJECT_ID: process.env.ANDROID_RELEASE_PROJECT_ID,
+    ANDROID_RELEASE_CLIENT_EMAIL: process.env.ANDROID_RELEASE_CLIENT_EMAIL,
+    ANDROID_RELEASE_PRIVATE_KEY: process.env.ANDROID_RELEASE_PRIVATE_KEY,
+    ANDROID_RELEASE_STORAGE_BUCKET: process.env.ANDROID_RELEASE_STORAGE_BUCKET,
 
     UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
