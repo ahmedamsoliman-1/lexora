@@ -24,7 +24,7 @@ val lexoraBaseUrl = localOrEnv(
     "lexora.baseUrl",
     if (localOrEnv("lexora.releaseBaseUrl").isNotEmpty()) localOrEnv("lexora.releaseBaseUrl") else "http://10.0.2.2:3000",
 )
-val releaseBaseUrl = localOrEnv("lexora.releaseBaseUrl")
+val releaseBaseUrl = localOrEnv("lexora.releaseBaseUrl", "https://lexora.aamsdn.space")
 val firebaseApiKey = localOrEnv("lexora.firebaseApiKey")
 val googleWebClientId = localOrEnv("lexora.googleWebClientId")
 
